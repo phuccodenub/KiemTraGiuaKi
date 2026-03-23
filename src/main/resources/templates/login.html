@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: appHead('Đăng nhập | Course Registration Studio')}"></head>
+<body class="app-body app-body--auth">
+<div th:replace="~{fragments/header :: appHeader('login')}"></div>
+
+<main id="main-content" class="page-shell app-shell">
+    <section class="auth-layout">
+        <aside class="auth-story">
+            <p class="section-tag">Welcome back</p>
+            <h1>Tiếp tục lộ trình học tập với một phiên đăng nhập gọn gàng hơn.</h1>
+            <p class="auth-note">
+                Toàn bộ trải nghiệm được làm mới để việc đăng ký học phần, theo dõi catalog và quay lại bảng quản lý
+                diễn ra nhanh, rõ và ít xao nhãng hơn.
+            </p>
+
+            <div class="story-card">
+                <span class="surface-kicker">Điểm nổi bật</span>
+                <ul class="check-list">
+                    <li>Truy cập catalog học phần ngay sau khi xác thực thành công.</li>
+                    <li>Đăng nhập bằng tài khoản hệ thống hoặc liên kết Google nếu đã cấu hình.</li>
+                    <li>Giao diện ưu tiên khả năng đọc nhanh trên cả desktop và mobile.</li>
+                </ul>
+            </div>
+        </aside>
+
+        <section class="auth-card">
+            <p class="section-tag">Secure access</p>
+            <h1>Đăng nhập hệ thống</h1>
+            <p class="auth-note">Sử dụng thông tin tài khoản sinh viên hoặc giảng viên để tiếp tục thao tác.</p>
+
+            <div class="flash-stack" aria-live="polite">
+                <div class="app-alert app-alert--danger" role="alert" th:if="${loginError}">Sai username hoặc password.</div>
+                <div class="app-alert app-alert--success" role="status" th:if="${loggedOut}">Bạn đã đăng xuất thành công.</div>
+                <div class="app-alert app-alert--warning" role="status" th:if="${oauthError}">
+                    Google OAuth2 chưa được cấu hình đầy đủ (client-id/client-secret).
+                </div>
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                <div class="field-group">
+                    <label for="username" class="field-label">Username</label>
+                    <input id="username" type="text" name="username" class="input-control" autocomplete="username" required>
+                    <p class="field-hint">Tên đăng nhập đã được cấp khi tạo tài khoản trong hệ thống.</p>
+                </div>
+
+                <div class="field-group">
+                    <label for="password" class="field-label">Password</label>
+                    <input id="password" type="password" name="password" class="input-control" autocomplete="current-password" required>
+                    <p class="field-hint">Mật khẩu của bạn được xác thực trực tiếp trước khi mở quyền truy cập.</p>
+                </div>
+
+                <div class="action-group">
+                    <button type="submit" class="app-btn app-btn--accent">Đăng nhập</button>
+                    <a class="app-btn app-btn--ghost" th:href="@{/register}">Chưa có tài khoản? Đăng ký</a>
+                </div>
+
+                <div class="story-card">
+                    <span class="surface-kicker">Google sign-in</span>
+                    <a class="app-btn app-btn--ghost app-btn--block" th:href="@{/oauth2/google}">
+                        <span aria-hidden="true">G</span>
+                        <span>Đăng nhập với Google</span>
+                    </a>
+                    <p class="oauth-note" th:if="${!googleLoginEnabled}">
+                        Chưa cấu hình Google OAuth2. Bấm nút sẽ hiển thị hướng dẫn lỗi để hoàn tất cấu hình sau.
+                    </p>
+                </div>
+            </form>
+        </section>
+    </section>
+</main>
+</body>
+</html>

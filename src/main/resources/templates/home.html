@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: appHead('Danh mục học phần | Course Registration Studio')}"></head>
+<body class="app-body app-body--catalog">
+<div th:replace="~{fragments/header :: appHeader('home')}"></div>
+
+<main id="main-content" class="page-shell app-shell">
+    <section class="page-hero">
+        <div class="page-hero__content">
+            <p class="section-tag">Course catalog</p>
+            <h1>Đăng ký học phần trong một giao diện sáng sủa, gọn gàng và chuyên nghiệp.</h1>
+            <p class="page-hero__lead">
+                Duyệt danh mục môn học, kiểm tra trạng thái đăng ký và chọn đúng lớp cho kỳ này mà không cần đi qua
+                những bảng biểu rối mắt như giao diện mặc định.
+            </p>
+
+            <div class="metric-row">
+                <article class="metric-card">
+                    <span>Học phần đang mở</span>
+                    <strong th:text="${coursePage != null ? coursePage.totalElements : 0}">0</strong>
+                    <small>Tổng số môn học đang hiển thị trong hệ thống.</small>
+                </article>
+                <article class="metric-card">
+                    <span>Trang hiện tại</span>
+                    <strong th:text="${coursePage != null ? coursePage.number + 1 : 1}">1</strong>
+                    <small>
+                        Trên <span th:text="${coursePage != null && coursePage.totalPages > 0 ? coursePage.totalPages : 1}">1</span> trang.
+                    </small>
+                </article>
+                <article class="metric-card">
+                    <span>Học phần đã chọn</span>
+                    <strong th:text="${enrolledCourseIds.size()}">0</strong>
+                    <small>Theo dõi nhanh danh sách đã đăng ký của bạn.</small>
+                </article>
+            </div>
+        </div>
+
+        <aside class="page-hero__panel">
+            <p class="panel-label">Phiên làm việc</p>
+            <div class="status-cluster">
+                <div class="status-tile" th:if="${!#strings.isEmpty(searchKeyword)}">
+                    <strong>Kết quả cho “<span th:text="${searchKeyword}">java</span>”</strong>
+                    <span class="meta-line">Danh mục đã được lọc theo từ khóa tìm kiếm hiện tại.</span>
+                </div>
+                <div class="status-tile" th:if="${#strings.isEmpty(searchKeyword)}">
+                    <strong>Khám phá toàn bộ catalog</strong>
+                    <span class="meta-line">Tìm nhanh bằng ô search phía trên hoặc cuộn qua toàn bộ học phần mở đăng ký.</span>
+                </div>
+                <div class="status-tile" sec:authorize="isAuthenticated()">
+                    <strong>Bạn đang ở trạng thái sẵn sàng đăng ký</strong>
+                    <span class="meta-line">Nút hành động xuất hiện trực tiếp trên từng card để thao tác nhanh hơn.</span>
+                </div>
+                <div class="status-tile" sec:authorize="isAnonymous()">
+                    <strong>Đăng nhập để lưu lựa chọn</strong>
+                    <span class="meta-line">Bạn vẫn có thể xem catalog, sau đó đăng nhập để đăng ký ngay trên từng học phần.</span>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <div th:replace="~{fragments/flash :: flashStack}"></div>
+
+    <section class="section-heading">
+        <div>
+            <p class="section-tag">Academic selection</p>
+            <h2>Danh sách học phần đang nhận đăng ký</h2>
+        </div>
+        <p class="support-copy">
+            Mỗi thẻ tập trung vào thông tin quan trọng nhất: tên học phần, số tín chỉ, giảng viên phụ trách và trạng
+            thái đăng ký hiện tại.
+        </p>
+    </section>
+
+    <div class="search-highlight" th:if="${!#strings.isEmpty(searchKeyword)}">
+        <span>Đang lọc theo từ khóa</span>
+        <strong th:text="${searchKeyword}">java</strong>
+    </div>
+
+    <section class="course-grid" th:if="${coursePage != null && coursePage.totalElements > 0}">
+        <article class="course-card" th:each="c : ${coursePage.content}">
+            <div class="course-card__media">
+                <img th:src="${#strings.isEmpty(c.image) ? 'https://placehold.co/960x720/F1E6D7/16233F?text=Course+Preview' : c.image}"
+                     th:alt="'Ảnh minh họa cho học phần ' + ${c.name}">
+                <div class="course-card__badge-group">
+                    <span class="course-badge course-badge--accent" th:text="${c.credits} + ' tín chỉ'">3 tín chỉ</span>
+                    <span class="course-badge" th:text="${enrolledCourseIds.contains(c.id)} ? 'Đã đăng ký' : 'Mở đăng ký'">Mở đăng ký</span>
+                </div>
+            </div>
+
+            <div class="course-card__body">
+                <span class="course-card__code">Course #<span th:text="${c.id}">01</span></span>
+                <h3 class="course-card__title" th:text="${c.name}">Course name</h3>
+                <p class="course-card__summary">
+                    Giảng viên phụ trách: <strong th:text="${c.lecturer}">Lecturer</strong>
+                </p>
+
+                <dl class="course-card__facts">
+                    <div>
+                        <dt>Tín chỉ</dt>
+                        <dd th:text="${c.credits}">3</dd>
+                    </div>
+                    <div>
+                        <dt>Giảng viên</dt>
+                        <dd th:text="${c.lecturer}">Lecturer</dd>
+                    </div>
+                </dl>
+
+                <div class="course-card__footer">
+                    <div sec:authorize="hasRole('STUDENT')">
+                        <form th:if="${!enrolledCourseIds.contains(c.id)}" th:action="@{/enroll/{courseId}(courseId=${c.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="submit" class="app-btn app-btn--accent app-btn--block">Đăng ký ngay</button>
+                        </form>
+                        <button th:if="${enrolledCourseIds.contains(c.id)}" type="button" class="app-btn app-btn--muted app-btn--block" disabled>
+                            Đã nằm trong danh sách của bạn
+                        </button>
+                    </div>
+
+                    <a class="app-link" sec:authorize="isAnonymous()" th:href="@{/login}">Đăng nhập để bắt đầu đăng ký</a>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="empty-state" th:if="${coursePage == null || coursePage.totalElements == 0}">
+        <p class="section-tag">No result</p>
+        <h2>Hiện chưa có học phần nào phù hợp với tiêu chí tìm kiếm.</h2>
+        <p>Hãy thử thay đổi từ khóa hoặc quay lại danh mục đầy đủ để xem toàn bộ môn học đang mở đăng ký.</p>
+        <div>
+            <a class="app-btn app-btn--accent" th:href="@{/home}">Xem toàn bộ catalog</a>
+        </div>
+    </section>
+
+    <nav class="pagination-shell" aria-label="Điều hướng phân trang" th:if="${coursePage != null && coursePage.totalPages > 1}">
+        <ul class="pagination-list">
+            <li th:class="${coursePage.first} ? 'is-disabled'">
+                <span th:if="${coursePage.first}">Trước</span>
+                <a th:if="${!coursePage.first}" th:href="@{/home(page=${coursePage.number - 1}, size=${coursePage.size}, q=${searchKeyword})}">Trước</a>
+            </li>
+            <li th:each="i : ${#numbers.sequence(0, coursePage.totalPages - 1)}" th:class="${i == coursePage.number} ? 'is-active'">
+                <a th:text="${i + 1}" th:href="@{/home(page=${i}, size=${coursePage.size}, q=${searchKeyword})}">1</a>
+            </li>
+            <li th:class="${coursePage.last} ? 'is-disabled'">
+                <span th:if="${coursePage.last}">Sau</span>
+                <a th:if="${!coursePage.last}" th:href="@{/home(page=${coursePage.number + 1}, size=${coursePage.size}, q=${searchKeyword})}">Sau</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+</body>
+</html>

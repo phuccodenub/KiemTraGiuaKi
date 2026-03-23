@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: appHead('Học phần của tôi | Course Registration Studio')}"></head>
+<body class="app-body app-body--records">
+<div th:replace="~{fragments/header :: appHeader('my-courses')}"></div>
+
+<main id="main-content" class="page-shell app-shell">
+    <section class="page-hero">
+        <div class="page-hero__content">
+            <p class="section-tag">My learning plan</p>
+            <h1>Toàn bộ học phần bạn đã chốt được gom lại trong một bảng dễ quét và dễ đối chiếu.</h1>
+            <p class="page-hero__lead">
+                Theo dõi số tín chỉ, giảng viên phụ trách và thời điểm đăng ký gần nhất mà không cần mở từng học phần riêng lẻ.
+            </p>
+
+            <div class="metric-row">
+                <article class="metric-card">
+                    <span>Số học phần đã chọn</span>
+                    <strong th:text="${enrollments != null ? enrollments.size() : 0}">0</strong>
+                    <small>Tổng số môn học hiện đang nằm trong kế hoạch của bạn.</small>
+                </article>
+                <article class="metric-card">
+                    <span>Trạng thái dữ liệu</span>
+                    <strong th:text="${enrollments != null && !enrollments.isEmpty() ? 'Active' : 'Empty'}">Active</strong>
+                    <small>Luôn cập nhật trực tiếp từ lịch sử đăng ký của tài khoản hiện tại.</small>
+                </article>
+                <article class="metric-card">
+                    <span>Điểm truy cập nhanh</span>
+                    <strong>Catalog</strong>
+                    <small>Quay về danh mục để thêm học phần mới bất cứ lúc nào.</small>
+                </article>
+            </div>
+        </div>
+
+        <aside class="page-hero__panel">
+            <p class="panel-label">Course memory</p>
+            <div class="info-list">
+                <div class="info-list__item">
+                    <strong>Lưu lịch sử đăng ký</strong>
+                    <span class="meta-line">Mỗi dòng phản ánh chính xác thời điểm bạn hoàn tất thao tác đăng ký.</span>
+                </div>
+                <div class="info-list__item">
+                    <strong>Ưu tiên khả năng quét nhanh</strong>
+                    <span class="meta-line">Bảng được tối ưu lại để đọc tốt trên cả màn hình lớn lẫn giao diện di động.</span>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <div th:replace="~{fragments/flash :: flashStack}"></div>
+
+    <div class="table-surface" th:if="${enrollments != null && !enrollments.isEmpty()}">
+        <div class="table-toolbar">
+            <div>
+                <p class="section-tag">Registered courses</p>
+                <h2>Danh sách học phần đã đăng ký</h2>
+            </div>
+            <div class="table-toolbar__meta">
+                <span class="table-pill table-pill--accent" th:text="${enrollments.size()} + ' học phần'">0 học phần</span>
+                <a class="app-btn app-btn--ghost app-btn--compact" th:href="@{/home}">Đăng ký thêm</a>
+            </div>
+        </div>
+
+        <table class="app-table">
+            <thead>
+            <tr>
+                <th>Học phần</th>
+                <th>Tín chỉ</th>
+                <th>Giảng viên</th>
+                <th>Ngày đăng ký</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${enrollments}">
+                <td data-label="Học phần">
+                    <div class="course-row">
+                        <img class="course-row__thumb"
+                             th:src="${#strings.isEmpty(e.course.image) ? 'https://placehold.co/400x400/F1E6D7/16233F?text=Course' : e.course.image}"
+                             th:alt="'Ảnh minh họa cho học phần ' + ${e.course.name}">
+                        <div>
+                            <span class="course-row__title" th:text="${e.course.name}">Tên học phần</span>
+                            <span class="course-row__sub">Course #<span th:text="${e.course.id}">1</span></span>
+                        </div>
+                    </div>
+                </td>
+                <td data-label="Tín chỉ" class="tabular" th:text="${e.course.credits}">3</td>
+                <td data-label="Giảng viên" th:text="${e.course.lecturer}">Giảng viên</td>
+                <td data-label="Ngày đăng ký" class="tabular" th:text="${#temporals.format(e.enrollDate, 'dd/MM/yyyy HH:mm')}">23/03/2026 10:00</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section class="empty-state" th:if="${enrollments == null || enrollments.isEmpty()}">
+        <p class="section-tag">No enrollment yet</p>
+        <h2>Bạn chưa đăng ký học phần nào trong kỳ này.</h2>
+        <p>Quay lại catalog để chọn môn học đầu tiên. Sau khi đăng ký thành công, danh sách này sẽ tự động cập nhật.</p>
+        <div>
+            <a class="app-btn app-btn--accent" th:href="@{/home}">Mở danh mục học phần</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

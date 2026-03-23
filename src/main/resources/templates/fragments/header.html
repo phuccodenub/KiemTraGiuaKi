@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="site-header" th:fragment="appHeader(activePage)">
+    <a class="skip-link" href="#main-content">Bỏ qua nội dung chính</a>
+
+    <div class="site-header__shell app-shell">
+        <div class="site-header__top">
+            <a class="site-brand" th:href="@{/home}">
+                <span class="site-brand__seal">CR</span>
+                <span class="site-brand__copy">
+                    <span class="site-brand__eyebrow">Academic catalog</span>
+                    <span class="site-brand__name">Course Registration Studio</span>
+                    <span class="site-brand__sub">Hệ thống đăng ký học phần với bố cục rõ ràng và hiện đại.</span>
+                </span>
+            </a>
+
+            <div sec:authorize="isAuthenticated()" class="site-user">
+                <div class="site-user__meta">
+                    <span class="site-user__label">Đang đăng nhập</span>
+                    <strong class="site-user__name" sec:authentication="name">user</strong>
+                </div>
+                <span sec:authorize="hasRole('ADMIN')" class="site-user__role">ADMIN</span>
+                <span sec:authorize="hasRole('STUDENT')" class="site-user__role">STUDENT</span>
+            </div>
+        </div>
+
+        <div class="site-header__bottom">
+            <nav class="site-nav" aria-label="Điều hướng chính">
+                <a class="site-nav__link" th:classappend="${activePage == 'home'} ? ' is-active'" th:href="@{/home}">Danh mục học phần</a>
+                <a class="site-nav__link" sec:authorize="hasRole('ADMIN')" th:classappend="${activePage == 'admin'} ? ' is-active'" th:href="@{/admin/courses}">Quản trị catalog</a>
+                <a class="site-nav__link" sec:authorize="hasRole('STUDENT')" th:classappend="${activePage == 'my-courses'} ? ' is-active'" th:href="@{/my-courses}">Học phần của tôi</a>
+            </nav>
+
+            <form class="site-search" th:action="@{/courses}" method="get" role="search">
+                <label class="visually-hidden" for="global-course-search">Tìm học phần</label>
+                <input id="global-course-search" class="site-search__input" type="search" name="q"
+                       placeholder="Tìm theo tên học phần" th:value="${searchKeyword}">
+                <button class="app-btn app-btn--accent app-btn--compact" type="submit">Tìm kiếm</button>
+            </form>
+
+            <div class="site-actions">
+                <a class="app-btn app-btn--ghost app-btn--compact" sec:authorize="isAnonymous()"
+                   th:classappend="${activePage == 'register'} ? ' is-current'" th:href="@{/register}">Đăng ký</a>
+                <a class="app-btn app-btn--accent app-btn--compact" sec:authorize="isAnonymous()"
+                   th:classappend="${activePage == 'login'} ? ' is-current'" th:href="@{/login}">Đăng nhập</a>
+
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline-form">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="app-btn app-btn--accent app-btn--compact">Đăng xuất</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+</body>
+</html>
+
+
+
+

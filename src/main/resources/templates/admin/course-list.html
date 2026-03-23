@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: appHead('Quản lý học phần | Course Registration Studio')}"></head>
+<body class="app-body app-body--admin">
+<div th:replace="~{fragments/header :: appHeader('admin')}"></div>
+
+<main id="main-content" class="page-shell app-shell">
+    <section class="page-hero">
+        <div class="page-hero__content">
+            <p class="section-tag">Admin catalog</p>
+            <h1>Quản trị danh mục học phần với một bảng điều khiển gọn, rõ và phù hợp hơn cho thao tác biên tập.</h1>
+            <p class="page-hero__lead">
+                Tạo mới, chỉnh sửa và rà soát chất lượng hiển thị của từng môn học trong cùng một không gian làm việc nhất quán.
+            </p>
+
+            <div class="metric-row">
+                <article class="metric-card">
+                    <span>Tổng số học phần</span>
+                    <strong th:text="${coursePage.totalElements}">0</strong>
+                    <small>Tổng số bản ghi hiện có trong catalog.</small>
+                </article>
+                <article class="metric-card">
+                    <span>Trang hiện tại</span>
+                    <strong th:text="${coursePage.number + 1}">1</strong>
+                    <small>Trên <span th:text="${coursePage.totalPages > 0 ? coursePage.totalPages : 1}">1</span> trang quản trị.</small>
+                </article>
+                <article class="metric-card">
+                    <span>Nhịp làm việc</span>
+                    <strong>Editorial</strong>
+                    <small>Bố cục mới ưu tiên quét nhanh ảnh, tên môn và hành động chỉnh sửa.</small>
+                </article>
+            </div>
+        </div>
+
+        <aside class="page-hero__panel">
+            <p class="panel-label">Quick action</p>
+            <div class="info-list">
+                <div class="info-list__item">
+                    <strong>Tạo học phần mới</strong>
+                    <span class="meta-line">Mở form biên tập với preview ảnh, gợi ý nhập liệu và validation rõ ràng hơn.</span>
+                </div>
+                <div class="info-list__item">
+                    <strong>Xóa có xác nhận</strong>
+                    <span class="meta-line">Thao tác xóa giờ được xác nhận bằng dialog thay vì hộp thoại mặc định của trình duyệt.</span>
+                </div>
+            </div>
+            <a class="app-btn app-btn--accent app-btn--block" th:href="@{/admin/courses/create}">+ Thêm học phần</a>
+        </aside>
+    </section>
+
+    <div th:replace="~{fragments/flash :: flashStack}"></div>
+
+    <div class="table-surface">
+        <div class="table-toolbar">
+            <div>
+                <p class="section-tag">Course inventory</p>
+                <h2>Danh sách học phần trong hệ thống</h2>
+            </div>
+            <div class="table-toolbar__meta">
+                <span class="table-pill table-pill--accent" th:text="${coursePage.totalElements} + ' bản ghi'">0 bản ghi</span>
+                <span class="table-pill">Page <span th:text="${coursePage.number + 1}">1</span></span>
+            </div>
+        </div>
+
+        <table class="app-table">
+            <thead>
+            <tr>
+                <th>Học phần</th>
+                <th>Tín chỉ</th>
+                <th>Giảng viên</th>
+                <th>Thao tác</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${coursePage.totalElements == 0}">
+                <td colspan="4">Chưa có dữ liệu học phần.</td>
+            </tr>
+            <tr th:each="c : ${coursePage.content}">
+                <td data-label="Học phần">
+                    <div class="course-row">
+                        <img class="course-row__thumb"
+                             th:src="${#strings.isEmpty(c.image) ? 'https://placehold.co/400x400/F1E6D7/16233F?text=Course' : c.image}"
+                             th:alt="'Ảnh minh họa cho học phần ' + ${c.name}">
+                        <div>
+                            <span class="course-row__title" th:text="${c.name}">Tên học phần</span>
+                            <span class="course-row__sub">ID #<span th:text="${c.id}">1</span></span>
+                        </div>
+                    </div>
+                </td>
+                <td data-label="Tín chỉ" class="tabular" th:text="${c.credits}">3</td>
+                <td data-label="Giảng viên" th:text="${c.lecturer}">Giảng viên</td>
+                <td data-label="Thao tác">
+                    <div class="action-group">
+                        <a class="app-btn app-btn--ghost app-btn--compact" th:href="@{/admin/courses/{id}/edit(id=${c.id})}">Sửa</a>
+                        <form class="inline-form" th:action="@{/admin/courses/{id}/delete(id=${c.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <button type="button" class="app-btn app-btn--danger app-btn--compact" data-delete-trigger
+                                    th:attr="data-course-name=${c.name}">Xóa</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pagination-shell" aria-label="Phân trang quản trị" th:if="${coursePage.totalPages > 1}">
+        <ul class="pagination-list">
+            <li th:class="${coursePage.first} ? 'is-disabled'">
+                <span th:if="${coursePage.first}">Trước</span>
+                <a th:if="${!coursePage.first}" th:href="@{/admin/courses(page=${coursePage.number - 1}, size=${coursePage.size})}">Trước</a>
+            </li>
+            <li th:each="i : ${#numbers.sequence(0, coursePage.totalPages - 1)}" th:class="${i == coursePage.number} ? 'is-active'">
+                <a th:text="${i + 1}" th:href="@{/admin/courses(page=${i}, size=${coursePage.size})}">1</a>
+            </li>
+            <li th:class="${coursePage.last} ? 'is-disabled'">
+                <span th:if="${coursePage.last}">Sau</span>
+                <a th:if="${!coursePage.last}" th:href="@{/admin/courses(page=${coursePage.number + 1}, size=${coursePage.size})}">Sau</a>
+            </li>
+        </ul>
+    </nav>
+
+    <dialog class="delete-dialog" data-delete-dialog>
+        <div class="dialog-sheet">
+            <p class="section-tag">Confirm delete</p>
+            <h2>Xác nhận xóa học phần</h2>
+            <p class="surface-copy">
+                Bạn sắp xóa <strong data-delete-course-name>học phần này</strong>. Hành động này sẽ loại bỏ bản ghi khỏi catalog
+                mà sinh viên nhìn thấy.
+            </p>
+            <div class="dialog-actions">
+                <button type="button" class="app-btn app-btn--ghost" data-dialog-close>Quay lại</button>
+                <button type="button" class="app-btn app-btn--danger" data-dialog-confirm>Xóa học phần</button>
+            </div>
+        </div>
+    </dialog>
+</main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: appHead(${isEdit ? 'Cập nhật học phần | Course Registration Studio' : 'Tạo học phần | Course Registration Studio'})}"></head>
+<body class="app-body app-body--admin">
+<div th:replace="~{fragments/header :: appHeader('admin')}"></div>
+
+<main id="main-content" class="page-shell app-shell">
+    <section class="page-hero">
+        <div class="page-hero__content">
+            <p class="section-tag">Course editor</p>
+            <h1 th:text="${isEdit ? 'Cập nhật học phần với form biên tập rõ ràng hơn.' : 'Tạo học phần mới với layout gọn gàng, dễ kiểm soát.'}">
+                Tạo học phần mới với layout gọn gàng, dễ kiểm soát.
+            </h1>
+            <p class="page-hero__lead">
+                Form được sắp xếp lại theo logic biên tập: tên môn trước, tiếp đến tín chỉ, giảng viên và ảnh hiển thị
+                để bạn kiểm tra trực quan trước khi lưu.
+            </p>
+        </div>
+
+        <aside class="page-hero__panel">
+            <p class="panel-label">Editing notes</p>
+            <div class="info-list">
+                <div class="info-list__item">
+                    <strong>URL ảnh hợp lệ</strong>
+                    <span class="meta-line">Chỉ chấp nhận đường dẫn bắt đầu bằng http:// hoặc https:// theo đúng validation backend.</span>
+                </div>
+                <div class="info-list__item">
+                    <strong>Form hỗ trợ kiểm lỗi trực tiếp</strong>
+                    <span class="meta-line">Thông báo validation xuất hiện ngay cạnh từng trường để sửa nhanh hơn.</span>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <section class="editor-layout">
+        <form th:action="${formAction}" th:object="${course}" method="post" class="form-surface">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="form-surface__header">
+                <div>
+                    <p class="section-tag" th:text="${isEdit ? 'Edit course' : 'New course'}">New course</p>
+                    <h2 th:text="${isEdit ? 'Thông tin học phần cần cập nhật' : 'Nhập thông tin học phần mới'}">Thông tin học phần cần cập nhật</h2>
+                </div>
+                <a th:href="@{/admin/courses}" class="app-btn app-btn--ghost app-btn--compact">Quay lại danh sách</a>
+            </div>
+
+            <div class="field-grid">
+                <div class="field-group field-group--full">
+                    <label for="name" class="field-label">Tên học phần</label>
+                    <input id="name" type="text" class="input-control" th:field="*{name}"
+                           th:attr="aria-describedby=${#fields.hasErrors('name')} ? 'name-help name-error' : 'name-help', aria-invalid=${#fields.hasErrors('name')}">
+                    <p id="name-help" class="field-hint">Tên hiển thị trực tiếp trên catalog và trang học phần của sinh viên.</p>
+                    <p id="name-error" class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+                </div>
+
+                <div class="field-group">
+                    <label for="credits" class="field-label">Số tín chỉ</label>
+                    <input id="credits" type="number" min="1" class="input-control" th:field="*{credits}"
+                           th:attr="aria-describedby=${#fields.hasErrors('credits')} ? 'credits-help credits-error' : 'credits-help', aria-invalid=${#fields.hasErrors('credits')}">
+                    <p id="credits-help" class="field-hint">Giá trị tối thiểu là 1 tín chỉ theo quy định của hệ thống.</p>
+                    <p id="credits-error" class="field-error" th:if="${#fields.hasErrors('credits')}" th:errors="*{credits}"></p>
+                </div>
+
+                <div class="field-group">
+                    <label for="lecturer" class="field-label">Giảng viên</label>
+                    <input id="lecturer" type="text" class="input-control" th:field="*{lecturer}"
+                           th:attr="aria-describedby=${#fields.hasErrors('lecturer')} ? 'lecturer-help lecturer-error' : 'lecturer-help', aria-invalid=${#fields.hasErrors('lecturer')}">
+                    <p id="lecturer-help" class="field-hint">Tên giảng viên giúp sinh viên nhận biết nhanh môn học trong danh mục.</p>
+                    <p id="lecturer-error" class="field-error" th:if="${#fields.hasErrors('lecturer')}" th:errors="*{lecturer}"></p>
+                </div>
+
+                <div class="field-group field-group--full">
+                    <label for="image" class="field-label">URL hình ảnh</label>
+                    <input id="image" type="text" class="input-control" th:field="*{image}" placeholder="https://example.com/course-cover.jpg"
+                           th:attr="aria-describedby=${#fields.hasErrors('image')} ? 'image-help image-error' : 'image-help', aria-invalid=${#fields.hasErrors('image')}">
+                    <p id="image-help" class="field-hint">Ảnh được hiển thị ngay trên card học phần ở trang catalog của sinh viên.</p>
+                    <p id="image-error" class="field-error" th:if="${#fields.hasErrors('image')}" th:errors="*{image}"></p>
+                </div>
+            </div>
+
+            <div class="action-group">
+                <button type="submit" class="app-btn app-btn--accent" th:text="${isEdit ? 'Lưu thay đổi' : 'Tạo học phần'}">Lưu</button>
+                <a th:href="@{/admin/courses}" class="app-btn app-btn--ghost">Hủy</a>
+            </div>
+        </form>
+
+        <aside class="editor-aside">
+            <section class="surface-card table-surface">
+                <p class="section-tag">Preview</p>
+                <div class="preview-card">
+                    <img class="preview-card__media" th:if="${!#strings.isEmpty(course.image)}" th:src="${course.image}"
+                         th:alt="'Xem trước ảnh cho học phần ' + (${#strings.isEmpty(course.name)} ? 'mới' : course.name)">
+                    <div class="preview-card__placeholder" th:if="${#strings.isEmpty(course.image)}">
+                        Chưa có hình ảnh. Thêm URL để xem trước cách card học phần sẽ hiển thị.
+                    </div>
+
+                    <div>
+                        <span class="surface-kicker">Tên học phần</span>
+                        <strong th:text="${#strings.isEmpty(course.name) ? 'Tên học phần sẽ xuất hiện ở đây' : course.name}">Tên học phần</strong>
+                    </div>
+                    <div>
+                        <span class="surface-kicker">Giảng viên</span>
+                        <strong th:text="${#strings.isEmpty(course.lecturer) ? 'Giảng viên phụ trách' : course.lecturer}">Giảng viên</strong>
+                    </div>
+                    <div>
+                        <span class="surface-kicker">Tín chỉ</span>
+                        <strong th:text="${course.credits == null ? 'Chưa nhập' : course.credits + ' tín chỉ'}">3 tín chỉ</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="surface-card table-surface">
+                <p class="section-tag">Biên tập hiệu quả</p>
+                <p class="surface-copy">
+                    Thiết kế mới đặt trọng tâm vào tính nhất quán: preview ảnh, nội dung gọn và các chỉ dẫn ngay cạnh
+                    trường dữ liệu giúp thao tác nhanh hơn khi thêm nhiều học phần liên tiếp.
+                </p>
+            </section>
+        </aside>
+    </section>
+</main>
+</body>
+</html>

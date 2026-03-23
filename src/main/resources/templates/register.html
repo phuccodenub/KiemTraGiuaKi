@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: appHead('Đăng ký tài khoản | Course Registration Studio')}"></head>
+<body class="app-body app-body--auth">
+<div th:replace="~{fragments/header :: appHeader('register')}"></div>
+
+<main id="main-content" class="page-shell app-shell">
+    <section class="auth-layout">
+        <aside class="auth-story">
+            <p class="section-tag">Student onboarding</p>
+            <h1>Tạo tài khoản sinh viên với trải nghiệm đăng ký rõ ràng hơn ngay từ bước đầu tiên.</h1>
+            <p class="auth-note">
+                Mọi trường dữ liệu được sắp xếp lại để dễ đọc, dễ sửa lỗi và sẵn sàng cho lần đăng nhập đầu tiên sau khi đăng ký.
+            </p>
+
+            <div class="story-card">
+                <span class="surface-kicker">Bạn sẽ có gì sau khi tạo tài khoản?</span>
+                <ul class="check-list">
+                    <li>Đăng nhập nhanh vào hệ thống và mở catalog học phần ngay lập tức.</li>
+                    <li>Lưu các học phần đã đăng ký trong trang quản lý cá nhân.</li>
+                    <li>Nhận thông báo lỗi trực tiếp cạnh từng trường khi nhập sai thông tin.</li>
+                </ul>
+            </div>
+        </aside>
+
+        <section class="auth-card">
+            <p class="section-tag">Create account</p>
+            <h1>Đăng ký tài khoản</h1>
+            <p class="auth-note">Điền thông tin bên dưới để bắt đầu sử dụng hệ thống đăng ký học phần.</p>
+
+            <form th:action="@{/register}" th:object="${registerForm}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                <div class="field-group">
+                    <label for="username" class="field-label">Username</label>
+                    <input id="username" class="input-control" th:field="*{username}" type="text" autocomplete="username"
+                           th:attr="aria-describedby=${#fields.hasErrors('username')} ? 'username-help username-error' : 'username-help', aria-invalid=${#fields.hasErrors('username')}">
+                    <p id="username-help" class="field-hint">Tên này sẽ được dùng để đăng nhập về sau.</p>
+                    <p id="username-error" class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+                </div>
+
+                <div class="field-group">
+                    <label for="password" class="field-label">Password</label>
+                    <input id="password" class="input-control" th:field="*{password}" type="password" autocomplete="new-password"
+                           th:attr="aria-describedby=${#fields.hasErrors('password')} ? 'password-help password-error' : 'password-help', aria-invalid=${#fields.hasErrors('password')}">
+                    <p id="password-help" class="field-hint">Sử dụng mật khẩu đủ mạnh để bảo vệ tài khoản của bạn.</p>
+                    <p id="password-error" class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+                </div>
+
+                <div class="field-group">
+                    <label for="email" class="field-label">Email</label>
+                    <input id="email" class="input-control" th:field="*{email}" type="email" autocomplete="email"
+                           th:attr="aria-describedby=${#fields.hasErrors('email')} ? 'email-help email-error' : 'email-help', aria-invalid=${#fields.hasErrors('email')}">
+                    <p id="email-help" class="field-hint">Email được dùng để định danh và hỗ trợ tích hợp đăng nhập Google sau này.</p>
+                    <p id="email-error" class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                </div>
+
+                <div class="action-group">
+                    <button type="submit" class="app-btn app-btn--accent">Tạo tài khoản</button>
+                    <a th:href="@{/login}" class="app-btn app-btn--ghost" sec:authorize="isAnonymous()">Đã có tài khoản? Đăng nhập</a>
+                </div>
+            </form>
+        </section>
+    </section>
+</main>
+</body>
+</html>
